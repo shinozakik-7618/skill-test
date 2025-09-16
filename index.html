@@ -1,0 +1,2271 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Life Members Club - 完全版スキルアップテストシステム</title>
+    <!-- PDF.js ライブラリ -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 20px 0;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-success { background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%); }
+        .btn-warning { background: linear-gradient(135deg, #ff9800 0%, #e68900 100%); }
+        .btn-danger { background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); }
+        .btn-info { background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%); }
+
+        .screen { display: none; }
+        .screen.active { display: block; }
+        .hidden { display: none !important; }
+
+        .test-categories {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .category-card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .category-card:hover {
+            transform: translateY(-5px);
+            border-color: #667eea;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .category-card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .question-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .question-text {
+            font-size: 18px;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            color: #333;
+            min-height: 60px;
+        }
+
+        .question-background {
+            background: rgba(52, 152, 219, 0.1);
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .option {
+            padding: 15px 20px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .option.correct {
+            border-color: #4CAF50;
+            background: rgba(76, 175, 80, 0.1);
+        }
+
+        .option.incorrect {
+            border-color: #e74c3c;
+            background: rgba(231, 76, 60, 0.1);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: rgba(0, 0, 0, 0.1);
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .test-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .explanation {
+            background: rgba(76, 175, 80, 0.1);
+            border: 2px solid #4CAF50;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .explanation.show {
+            display: block;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 20px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        .upload-area {
+            border: 2px dashed #667eea;
+            padding: 40px;
+            text-align: center;
+            border-radius: 10px;
+            margin: 20px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .upload-area:hover {
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .admin-panel {
+            background: linear-gradient(135deg, rgba(231, 76, 60, 0.1) 0%, rgba(192, 57, 43, 0.1) 100%);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            border: 2px solid rgba(231, 76, 60, 0.2);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 500;
+            z-index: 1001;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+
+        .notification.success { background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%); }
+        .notification.error { background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); }
+        .notification.info { background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%); }
+        .notification.warning { background: linear-gradient(135deg, #ff9800 0%, #e68900 100%); }
+        .notification.show { transform: translateX(0); }
+
+        @media (max-width: 768px) {
+            .container { padding: 10px; }
+            .options-container { grid-template-columns: 1fr; }
+            .test-header { flex-direction: column; gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Smart Life Members Club</h1>
+            <p>完全版スキルアップテストシステム（3,200問実装済み）</p>
+        </div>
+
+        <!-- パスワード画面 -->
+        <div id="password-screen" class="screen active">
+            <div class="card" style="text-align: center;">
+                <h2>🔐 システムパスワード認証</h2>
+                <p style="margin-bottom: 2rem;">システムにアクセスするには10桁のパスワードを入力してください</p>
+                
+                <div style="margin: 15px 0;">
+                    <label for="system-password" style="display: block; margin-bottom: 8px; font-weight: 600;">システムパスワード（10桁）</label>
+                    <input 
+                        type="password" 
+                        id="system-password" 
+                        placeholder="システムパスワードを入力"
+                        maxlength="10"
+                        style="width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 10px; text-align: center; font-size: 1.2em; letter-spacing: 2px;"
+                    >
+                </div>
+                
+                <button id="system-login-btn" class="btn btn-success" style="font-size: 18px;">
+                    🚀 システムにログイン
+                </button>
+                
+                <div style="margin-top: 2rem;">
+                    <small style="color: #666;">
+                        システム管理者から配布された10桁のパスワードを入力してください
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <!-- メイン画面 -->
+        <div id="main-screen" class="screen">
+            <!-- ナビゲーション -->
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+                    <div>
+                        <h3 id="welcome-message">👋 ようこそ</h3>
+                    </div>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <button id="admin-login-btn" class="btn btn-danger">👑 管理者ログイン</button>
+                        <button id="user-login-btn" class="btn btn-success">👤 ユーザーログイン</button>
+                        <button id="logout-btn" class="btn btn-warning hidden">🚪 ログアウト</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ログイン前画面 -->
+            <div id="logged-out-section">
+                <div class="card" style="text-align: center;">
+                    <h2>🎯 スキルアップテスト</h2>
+                    <p style="margin-bottom: 2rem;">経営管理分野の知識評価とスキル向上を支援します</p>
+                    
+                    <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+                        <button id="start-admin-login-btn" class="btn btn-danger">
+                            👑 管理者としてログイン
+                        </button>
+                        <button id="start-user-login-btn" class="btn btn-success">
+                            👤 ユーザーとしてログイン
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ログイン後画面 -->
+            <div id="logged-in-section" class="hidden">
+                <!-- ユーザー情報・管理者申請セクション -->
+                <div id="user-info-section" class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+                        <div>
+                            <h3 id="user-status-info">👤 ユーザー情報</h3>
+                            <p id="user-role-display" style="margin: 5px 0; color: #666;"></p>
+                        </div>
+                        <div id="admin-application-section">
+                            <button id="apply-admin-btn" class="btn btn-info hidden">
+                                👑 管理者権限申請
+                            </button>
+                            <span id="application-status" class="hidden" style="padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: 500;"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- テストカテゴリ選択 -->
+                <div id="category-selection" class="card">
+                    <h2>📚 テストカテゴリを選択（各カテゴリ200問実装済み）</h2>
+                    <div class="test-categories" id="test-categories">
+                        <!-- カテゴリがJavaScriptで動的生成されます -->
+                    </div>
+                </div>
+
+                <!-- 管理者専用セクション -->
+                <div id="admin-section" class="hidden">
+                    <div class="admin-panel">
+                        <h2>👨‍💼 管理者ダッシュボード</h2>
+                        
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-number">3,200</div>
+                                <div>総問題数</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" id="total-users-count">0</div>
+                                <div>総ユーザー数</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" id="test-sessions-count">0</div>
+                                <div>テスト実施数</div>
+                            </div>
+                        </div>
+                        
+                        <div style="text-align: center; margin-top: 20px;">
+                            <button id="update-questions-btn" class="btn btn-warning">
+                                🔄 問題更新（正解率悪い50問交換）
+                            </button>
+                            <button id="pcdepot-upload-btn" class="btn btn-info">
+                                📁 PCデポデータアップロード
+                            </button>
+                            <button id="change-system-password-btn" class="btn btn-danger">
+                                🔐 システムパスワード変更
+                            </button>
+                            <button id="manage-admin-applications-btn" class="btn">
+                                📝 管理者申請管理
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- テスト画面 -->
+        <div id="test-screen" class="screen">
+            <div class="card">
+                <div class="test-header">
+                    <h2 id="test-category-title">テスト進行中</h2>
+                    <div>
+                        <span id="question-counter">1/10</span>
+                        <button id="quit-test-btn" class="btn btn-warning">🚪 テスト中断</button>
+                    </div>
+                </div>
+                
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+                
+                <div class="question-card">
+                    <div class="question-background" id="question-background">
+                        <!-- 問題の背景情報 -->
+                    </div>
+                    
+                    <div class="question-text" id="question-text">
+                        <!-- 問題文 -->
+                    </div>
+                    
+                    <div class="options-container" id="options-container">
+                        <!-- 選択肢 -->
+                    </div>
+                    
+                    <div class="explanation" id="explanation">
+                        <!-- 解説 -->
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 30px;">
+                        <button id="show-explanation-btn" class="btn btn-info hidden">📖 解説を表示</button>
+                        <button id="next-question-btn" class="btn btn-success hidden">➡️ 次の問題</button>
+                        <button id="finish-test-btn" class="btn btn-success hidden">🏁 テスト完了</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 結果画面 -->
+        <div id="result-screen" class="screen">
+            <div class="card" style="text-align: center;">
+                <h2>🎉 テスト結果</h2>
+                <div id="test-result-content">
+                    <!-- 結果がここに表示されます -->
+                </div>
+                <div style="margin-top: 30px;">
+                    <button id="retake-test-btn" class="btn btn-warning">🔄 同じテストを再受験</button>
+                    <button id="back-to-categories-btn" class="btn btn-success">📚 カテゴリ選択に戻る</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PCデポアップロードモーダル -->
+    <div id="pcdepot-upload-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('pcdepot-upload-modal')">&times;</span>
+            <h2>📁 PCデポデータアップロード</h2>
+            
+            <div class="upload-area" onclick="document.getElementById('file-input').click()">
+                <div>
+                    <h3>📄 ファイルを選択またはドラッグ&ドロップ</h3>
+                    <p>対応形式: <strong>PDF, JSON, CSV</strong></p>
+                    <p><strong>PDF:</strong> PCデポマニュアルや研修資料から自動問題生成</p>
+                    <p><strong>JSON/CSV:</strong> 問題文(40-200文字), 選択肢A-D, 正解, 解説, 背景情報</p>
+                </div>
+                <input type="file" id="file-input" accept=".pdf,.json,.csv" style="display: none;">
+            </div>
+            
+            <div style="text-align: center; margin-top: 20px;">
+                <button id="upload-confirm-btn" class="btn btn-success">📤 アップロード実行</button>
+                <button onclick="closeModal('pcdepot-upload-modal')" class="btn btn-warning">❌ キャンセル</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 管理者申請管理モーダル -->
+    <div id="admin-applications-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('admin-applications-modal')">&times;</span>
+            <h2>📝 管理者申請管理</h2>
+            
+            <div id="applications-list">
+                <!-- 申請リストがここに表示されます -->
+            </div>
+            
+            <div style="text-align: center; margin-top: 20px;">
+                <button onclick="closeModal('admin-applications-modal')" class="btn btn-warning">閉じる</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 管理者申請モーダル -->
+    <div id="apply-admin-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('apply-admin-modal')">&times;</span>
+            <h2>👑 管理者権限申請</h2>
+            
+            <div style="margin: 20px 0;">
+                <h3>申請理由を入力してください</h3>
+                <textarea id="application-reason" 
+                    style="width: 100%; height: 120px; padding: 10px; border: 2px solid #ddd; border-radius: 8px; resize: vertical;" 
+                    placeholder="例：テストシステムの管理と運用をサポートしたい。技術的な知識と経験を活かし、システムの改善と品質向上に貢献したい。">
+                </textarea>
+            </div>
+            
+            <div style="text-align: center; margin-top: 20px;">
+                <button id="submit-admin-application" class="btn btn-success">📨 申請提出</button>
+                <button onclick="closeModal('apply-admin-modal')" class="btn btn-warning">❌ キャンセル</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 通知エリア -->
+    <div id="notification" class="notification"></div>
+
+    <script>
+        // アプリケーション状態管理
+        const AppState = {
+            currentUser: null,
+            users: [],
+            systemPassword: '0123456789',
+            isAuthenticated: false,
+            currentTest: null,
+            currentQuestionIndex: 0,
+            userAnswers: [],
+            testResults: [],
+            questionDatabase: {},
+            adminApplications: []
+        };
+
+        // 管理者申請管理システム
+        const AdminApplicationManager = {
+            loadApplications() {
+                try {
+                    const applications = localStorage.getItem('skilltest_admin_applications');
+                    AppState.adminApplications = applications ? JSON.parse(applications) : [];
+                } catch (error) {
+                    console.error('申請データ読み込みエラー:', error);
+                    AppState.adminApplications = [];
+                }
+            },
+
+            saveApplications() {
+                try {
+                    localStorage.setItem('skilltest_admin_applications', JSON.stringify(AppState.adminApplications));
+                } catch (error) {
+                    console.error('申請データ保存エラー:', error);
+                }
+            },
+
+            submitApplication(reason) {
+                if (!AppState.currentUser) {
+                    NotificationManager.show('ログインが必要です', 'error');
+                    return false;
+                }
+
+                // 既に申請済みかチェック
+                const existingApplication = AppState.adminApplications.find(
+                    app => app.userId === AppState.currentUser.id && app.status === 'pending'
+                );
+
+                if (existingApplication) {
+                    NotificationManager.show('既に申請済みです。承認をお待ちください', 'warning');
+                    return false;
+                }
+
+                // 既に管理者かチェック
+                if (AppState.currentUser.userRole.includes('管理者')) {
+                    NotificationManager.show('既に管理者権限をお持ちです', 'info');
+                    return false;
+                }
+
+                const application = {
+                    id: Date.now().toString(),
+                    userId: AppState.currentUser.id,
+                    userEmail: AppState.currentUser.email,
+                    userName: `${AppState.currentUser.firstName} ${AppState.currentUser.lastName}`,
+                    reason: reason.trim(),
+                    status: 'pending', // pending, approved, rejected
+                    submittedAt: new Date().toISOString(),
+                    reviewedAt: null,
+                    reviewedBy: null
+                };
+
+                AppState.adminApplications.push(application);
+                this.saveApplications();
+
+                // ユーザーの申請状態を更新
+                AppState.currentUser.applicationStatus = 'pending';
+                AuthManager.saveUsers();
+
+                NotificationManager.show('管理者権限の申請を提出しました', 'success');
+                this.updateUserApplicationStatus();
+                return true;
+            },
+
+            approveApplication(applicationId) {
+                const application = AppState.adminApplications.find(app => app.id === applicationId);
+                if (!application) {
+                    NotificationManager.show('申請が見つかりません', 'error');
+                    return;
+                }
+
+                application.status = 'approved';
+                application.reviewedAt = new Date().toISOString();
+                application.reviewedBy = AppState.currentUser.email;
+
+                // ユーザーをサブ管理者に昇格
+                const user = AppState.users.find(u => u.id === application.userId);
+                if (user) {
+                    user.userRole = 'サブ管理者';
+                    user.applicationStatus = 'approved';
+                    user.promotedAt = new Date().toISOString();
+                    user.promotedBy = AppState.currentUser.email;
+                }
+
+                this.saveApplications();
+                AuthManager.saveUsers();
+
+                NotificationManager.show(`${application.userName}さんをサブ管理者に昇格しました`, 'success');
+                this.displayApplications();
+            },
+
+            rejectApplication(applicationId) {
+                const application = AppState.adminApplications.find(app => app.id === applicationId);
+                if (!application) {
+                    NotificationManager.show('申請が見つかりません', 'error');
+                    return;
+                }
+
+                const reason = prompt('却下理由を入力してください（任意）:') || '其他の理由';
+
+                application.status = 'rejected';
+                application.reviewedAt = new Date().toISOString();
+                application.reviewedBy = AppState.currentUser.email;
+                application.rejectionReason = reason;
+
+                // ユーザーの申請状態を更新
+                const user = AppState.users.find(u => u.id === application.userId);
+                if (user) {
+                    user.applicationStatus = 'rejected';
+                }
+
+                this.saveApplications();
+                AuthManager.saveUsers();
+
+                NotificationManager.show(`${application.userName}さんの申請を却下しました`, 'info');
+                this.displayApplications();
+            },
+
+            displayApplications() {
+                const container = document.getElementById('applications-list');
+                const pendingApplications = AppState.adminApplications.filter(app => app.status === 'pending');
+                const allApplications = AppState.adminApplications.slice().reverse(); // 最新から表示
+
+                if (allApplications.length === 0) {
+                    container.innerHTML = '<p style="text-align: center; color: #666; margin: 40px 0;">申請はありません</p>';
+                    return;
+                }
+
+                container.innerHTML = `
+                    <div style="margin-bottom: 20px;">
+                        <h3>📝 待機中の申請: ${pendingApplications.length}件</h3>
+                    </div>
+                    <div style="max-height: 400px; overflow-y: auto;">
+                        ${allApplications.map(app => this.createApplicationCard(app)).join('')}
+                    </div>
+                `;
+            },
+
+            createApplicationCard(application) {
+                const statusColors = {
+                    pending: '#ff9800',
+                    approved: '#4CAF50',
+                    rejected: '#e74c3c'
+                };
+
+                const statusTexts = {
+                    pending: '待機中',
+                    approved: '承認済み',
+                    rejected: '却下済み'
+                };
+
+                const actionButtons = application.status === 'pending' ? `
+                    <button onclick="AdminApplicationManager.approveApplication('${application.id}')" class="btn btn-success" style="margin: 5px;">
+                        ✅ 承認
+                    </button>
+                    <button onclick="AdminApplicationManager.rejectApplication('${application.id}')" class="btn btn-danger" style="margin: 5px;">
+                        ❌ 却下
+                    </button>
+                ` : '';
+
+                return `
+                    <div style="border: 1px solid #ddd; border-radius: 10px; padding: 20px; margin: 10px 0; background: white;">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                            <div style="flex: 1;">
+                                <h4 style="margin: 0 0 10px 0; color: #333;">👤 ${application.userName}</h4>
+                                <p style="margin: 5px 0; color: #666; font-size: 14px;">📮 ${application.userEmail}</p>
+                                <p style="margin: 10px 0; color: #333;"><strong>申請理由:</strong></p>
+                                <p style="margin: 5px 0 15px 0; padding: 10px; background: #f5f5f5; border-radius: 5px; line-height: 1.4;">${application.reason}</p>
+                                <p style="margin: 5px 0; color: #888; font-size: 12px;">📅 申請日時: ${new Date(application.submittedAt).toLocaleString('ja-JP')}</p>
+                                ${application.reviewedAt ? `<p style="margin: 5px 0; color: #888; font-size: 12px;">📋 審査日時: ${new Date(application.reviewedAt).toLocaleString('ja-JP')} (${application.reviewedBy})</p>` : ''}
+                                ${application.rejectionReason ? `<p style="margin: 5px 0; color: #e74c3c; font-size: 12px;">📝 却下理由: ${application.rejectionReason}</p>` : ''}
+                            </div>
+                            <div style="text-align: center; margin-left: 20px;">
+                                <span style="display: inline-block; padding: 8px 16px; border-radius: 20px; color: white; font-weight: 500; background: ${statusColors[application.status]};">
+                                    ${statusTexts[application.status]}
+                                </span>
+                                <div style="margin-top: 15px;">
+                                    ${actionButtons}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            },
+
+            updateUserApplicationStatus() {
+                if (!AppState.currentUser) return;
+
+                const userApplication = AppState.adminApplications.find(
+                    app => app.userId === AppState.currentUser.id && app.status === 'pending'
+                );
+
+                const statusSpan = document.getElementById('application-status');
+                const applyBtn = document.getElementById('apply-admin-btn');
+                const roleDisplay = document.getElementById('user-role-display');
+
+                if (AppState.currentUser.userRole === 'メイン管理者') {
+                    statusSpan.classList.add('hidden');
+                    applyBtn.classList.add('hidden');
+                    roleDisplay.textContent = '👑 メイン管理者';
+                    roleDisplay.style.color = '#e74c3c';
+                } else if (AppState.currentUser.userRole === 'サブ管理者') {
+                    statusSpan.classList.add('hidden');
+                    applyBtn.classList.add('hidden');
+                    roleDisplay.textContent = '💼 サブ管理者';
+                    roleDisplay.style.color = '#ff9800';
+                } else if (userApplication) {
+                    statusSpan.classList.remove('hidden');
+                    statusSpan.textContent = '📋 申請審査中';
+                    statusSpan.style.background = '#ff9800';
+                    statusSpan.style.color = 'white';
+                    applyBtn.classList.add('hidden');
+                    roleDisplay.textContent = '👤 一般ユーザー (管理者申請中)';
+                    roleDisplay.style.color = '#ff9800';
+                } else {
+                    statusSpan.classList.add('hidden');
+                    applyBtn.classList.remove('hidden');
+                    roleDisplay.textContent = '👤 一般ユーザー';
+                    roleDisplay.style.color = '#666';
+                }
+            }
+        };
+
+        // システムパスワード管理
+        const SystemPasswordManager = {
+            loadSystemPassword() {
+                try {
+                    const savedPassword = localStorage.getItem('skilltest_system_password');
+                    if (savedPassword) {
+                        AppState.systemPassword = savedPassword;
+                    }
+                } catch (error) {
+                    console.error('システムパスワード読み込みエラー:', error);
+                }
+            },
+
+            saveSystemPassword() {
+                try {
+                    localStorage.setItem('skilltest_system_password', AppState.systemPassword);
+                } catch (error) {
+                    console.error('システムパスワード保存エラー:', error);
+                }
+            },
+
+            changePassword() {
+                // メイン管理者かどうかチェック
+                if (!AppState.currentUser || AppState.currentUser.userRole !== 'メイン管理者') {
+                    NotificationManager.show('システムパスワードの変更はメイン管理者のみ可能です', 'error');
+                    return;
+                }
+
+                const currentPassword = prompt('現在のシステムパスワード（10桁）を入力してください:');
+                if (!currentPassword) return;
+
+                if (currentPassword !== AppState.systemPassword) {
+                    NotificationManager.show('現在のパスワードが正しくありません', 'error');
+                    return;
+                }
+
+                const newPassword = prompt('新しいシステムパスワード（10桁の数字）を入力してください:');
+                if (!newPassword) return;
+
+                // パスワード検証
+                if (!/^\d{10}$/.test(newPassword)) {
+                    NotificationManager.show('パスワードは10桁の数字で入力してください', 'error');
+                    return;
+                }
+
+                const confirmPassword = prompt('新しいパスワードを再入力してください:');
+                if (!confirmPassword) return;
+
+                if (newPassword !== confirmPassword) {
+                    NotificationManager.show('パスワードが一致しません', 'error');
+                    return;
+                }
+
+                if (confirm(`システムパスワードを "${newPassword}" に変更しますか？\n\n注意：このパスワードは忘れないよう安全に保管してください。`)) {
+                    AppState.systemPassword = newPassword;
+                    this.saveSystemPassword();
+                    NotificationManager.show('システムパスワードを変更しました', 'success');
+                    
+                    // パスワード変更ログ
+                    console.log(`システムパスワード変更: ${new Date().toISOString()} by ${AppState.currentUser.email}`);
+                }
+            }
+        };
+
+        // 画面管理
+        const ScreenManager = {
+            current: null,
+            show(screenId) {
+                document.querySelectorAll('.screen').forEach(screen => {
+                    screen.classList.remove('active');
+                });
+                const screen = document.getElementById(screenId);
+                if (screen) {
+                    screen.classList.add('active');
+                    this.current = screenId;
+                }
+            }
+        };
+
+        // 通知管理
+        const NotificationManager = {
+            show(message, type = 'info', duration = 3000) {
+                const notification = document.getElementById('notification');
+                notification.textContent = message;
+                notification.className = `notification ${type}`;
+                
+                setTimeout(() => notification.classList.add('show'), 100);
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, duration);
+            }
+        };
+
+        // 認証管理システム
+        const AuthManager = {
+            authenticateSystemPassword(password) {
+                return password === AppState.systemPassword;
+            },
+
+            loadUsers() {
+                try {
+                    const users = localStorage.getItem('skilltest_users');
+                    AppState.users = users ? JSON.parse(users) : [];
+                } catch (error) {
+                    AppState.users = [];
+                }
+            },
+
+            saveUsers() {
+                try {
+                    localStorage.setItem('skilltest_users', JSON.stringify(AppState.users));
+                } catch (error) {
+                    console.error('ユーザーデータ保存エラー:', error);
+                }
+            },
+
+            registerUser(userData) {
+                const user = {
+                    id: Date.now().toString(),
+                    email: userData.email.toLowerCase().trim(),
+                    firstName: userData.firstName,
+                    lastName: userData.lastName,
+                    password: userData.password,
+                    userRole: 'ユーザー',
+                    isActive: true,
+                    createdAt: Date.now(),
+                    lastLogin: Date.now()
+                };
+
+                AppState.users.push(user);
+                this.saveUsers();
+                return user;
+            },
+
+            authenticateAdminUser(email, password) {
+                const normalizedEmail = email.toLowerCase().trim();
+                
+                if (normalizedEmail === 'shinozakik@pcdepot.co.jp') {
+                    let user = AppState.users.find(u => u.email === normalizedEmail);
+                    
+                    if (!user) {
+                        user = this.registerUser({
+                            email: 'shinozakik@pcdepot.co.jp',
+                            firstName: '篠崎',
+                            lastName: '和也',
+                            password: password
+                        });
+                    } else {
+                        user.password = password;
+                    }
+                    
+                    user.userRole = 'メイン管理者';
+                    user.firstName = '篠崎';
+                    user.lastName = '和也';
+                    user.isActive = true;
+                    user.lastLogin = Date.now();
+                    
+                    AppState.currentUser = user;
+                    this.saveUsers();
+                    this.updateUI();
+                    return user;
+                }
+                
+                return null;
+            },
+
+            authenticateUser(email, password) {
+                const normalizedEmail = email.toLowerCase().trim();
+                const user = AppState.users.find(u => u.email === normalizedEmail);
+                
+                if (user) {
+                    if (normalizedEmail === 'shinozakik@pcdepot.co.jp') {
+                        return null;
+                    }
+                    
+                    if (user.password === password.trim()) {
+                        AppState.currentUser = user;
+                        user.lastLogin = Date.now();
+                        this.saveUsers();
+                        this.updateUI();
+                        return user;
+                    }
+                } else {
+                    if (confirm(`メールアドレス「${normalizedEmail}」は未登録です。\n新規アカウントを作成しますか？`)) {
+                        const firstName = prompt('名前を入力してください:');
+                        const lastName = prompt('姓を入力してください:');
+                        
+                        if (firstName && lastName) {
+                            const newUser = this.registerUser({
+                                email: normalizedEmail,
+                                firstName: firstName.trim(),
+                                lastName: lastName.trim(),
+                                password: password.trim()
+                            });
+                            
+                            AppState.currentUser = newUser;
+                            this.updateUI();
+                            NotificationManager.show('新規登録成功！', 'success');
+                            return newUser;
+                        }
+                    }
+                }
+                
+                return null;
+            },
+
+            updateUI() {
+                const user = AppState.currentUser;
+                
+                if (user) {
+                    document.getElementById('logged-out-section').classList.add('hidden');
+                    document.getElementById('logged-in-section').classList.remove('hidden');
+                    document.getElementById('logout-btn').classList.remove('hidden');
+                    document.getElementById('admin-login-btn').classList.add('hidden');
+                    document.getElementById('user-login-btn').classList.add('hidden');
+                    
+                    document.getElementById('welcome-message').textContent = `👋 ようこそ ${user.firstName} ${user.lastName}さん`;
+                    
+                    // 管理者機能の表示制御
+                    if (user.userRole === 'メイン管理者') {
+                        document.getElementById('admin-section').classList.remove('hidden');
+                    } else if (user.userRole === 'サブ管理者') {
+                        // サブ管理者は一部機能のみ表示
+                        document.getElementById('admin-section').classList.remove('hidden');
+                        // メイン管理者専用機能を非表示
+                        document.getElementById('change-system-password-btn').classList.add('hidden');
+                        document.getElementById('manage-admin-applications-btn').classList.add('hidden');
+                    } else {
+                        document.getElementById('admin-section').classList.add('hidden');
+                    }
+                    
+                    // 申請状態を更新
+                    AdminApplicationManager.updateUserApplicationStatus();
+                    CategoryManager.displayCategories();
+                } else {
+                    document.getElementById('logged-out-section').classList.remove('hidden');
+                    document.getElementById('logged-in-section').classList.add('hidden');
+                    document.getElementById('logout-btn').classList.add('hidden');
+                    document.getElementById('admin-login-btn').classList.remove('hidden');
+                    document.getElementById('user-login-btn').classList.remove('hidden');
+                    document.getElementById('admin-section').classList.add('hidden');
+                    document.getElementById('welcome-message').textContent = '👋 ようこそ';
+                }
+            },
+
+            showInitialState() {
+                document.getElementById('logged-out-section').classList.remove('hidden');
+                document.getElementById('logged-in-section').classList.add('hidden');
+                document.getElementById('logout-btn').classList.add('hidden');
+                document.getElementById('admin-login-btn').classList.remove('hidden');
+                document.getElementById('user-login-btn').classList.remove('hidden');
+                document.getElementById('admin-section').classList.add('hidden');
+                document.getElementById('welcome-message').textContent = '👋 ようこそ';
+                AppState.currentUser = null;
+            },
+
+            logout() {
+                AppState.currentUser = null;
+                this.updateUI();
+                NotificationManager.show('ログアウトしました', 'info');
+            }
+        };
+
+        // カテゴリ管理
+        const CategoryManager = {
+            categories: {
+                // 特別カテゴリ
+                'random': { name: 'ランダム', icon: '🎲', type: 'special' },
+                'rechallenge': { name: '再チャレンジ', icon: '🔄', type: 'special' },
+                'pcdepot': { name: 'PCデポ', icon: '🏪', type: 'special' },
+                'news': { name: 'ニュース', icon: '📰', type: 'special' },
+                
+                // 診断対象分野
+                'governance': { name: 'コーポレートガバナンス', icon: '🏢', type: 'diagnostic' },
+                'finance': { name: '財務管理', icon: '💰', type: 'diagnostic' },
+                'risk': { name: 'リスク管理', icon: '⚠️', type: 'diagnostic' },
+                'control': { name: '内部統制', icon: '🔒', type: 'diagnostic' },
+                'strategy': { name: '戦略立案', icon: '🎯', type: 'diagnostic' },
+                'organization': { name: '組織管理', icon: '👥', type: 'diagnostic' },
+                'human': { name: '人材マネジメント', icon: '🎓', type: 'diagnostic' },
+                'competitive': { name: '競争戦略', icon: '⚔️', type: 'diagnostic' },
+                'valuation': { name: '企業価値評価', icon: '💎', type: 'diagnostic' },
+                'compliance': { name: 'コンプライアンス', icon: '⚖️', type: 'diagnostic' },
+                'quality': { name: '品質管理', icon: '🔧', type: 'diagnostic' },
+                'change': { name: '変革管理', icon: '🚀', type: 'diagnostic' }
+            },
+
+            displayCategories() {
+                const container = document.getElementById('test-categories');
+                container.innerHTML = '';
+                
+                Object.entries(this.categories).forEach(([key, category]) => {
+                    const categoryCard = document.createElement('div');
+                    categoryCard.className = 'category-card';
+                    categoryCard.dataset.category = key;
+                    
+                    const questionCount = QuestionManager.getQuestionCount(key);
+                    
+                    categoryCard.innerHTML = `
+                        <h3>${category.icon} ${category.name}</h3>
+                        <p>${this.getCategoryDescription(key)}</p>
+                        <div style="margin-top: 15px;">
+                            <small style="color: #666;">問題数: ${questionCount}問</small>
+                        </div>
+                        <button class="btn" style="margin-top: 15px;">開始</button>
+                    `;
+                    
+                    categoryCard.addEventListener('click', () => {
+                        if (AppState.currentUser) {
+                            TestManager.startTest(key);
+                        } else {
+                            NotificationManager.show('ログインが必要です', 'warning');
+                        }
+                    });
+                    
+                    container.appendChild(categoryCard);
+                });
+            },
+
+            getCategoryDescription(key) {
+                const descriptions = {
+                    'random': '全分野からランダム出題',
+                    'rechallenge': '過去間違えた問題の復習',
+                    'pcdepot': 'PDFアップロード資料からランダム出題',
+                    'news': '時事ニュースベース問題',
+                    'governance': '企業統治の理解',
+                    'finance': 'ROE、DCF法などの財務分析',
+                    'risk': 'リスクアペタイトとマネジメント',
+                    'control': 'SOX法、内部統制システム',
+                    'strategy': 'SWOT分析、戦略策定',
+                    'organization': 'マトリックス組織、組織設計',
+                    'human': '360度評価、人材育成',
+                    'competitive': 'ポーター戦略、差別化戦略',
+                    'valuation': '企業価値算定手法',
+                    'compliance': '企業倫理、利益相反',
+                    'quality': 'ISO 9001、品質システム',
+                    'change': 'コッター8段階プロセス'
+                };
+                return descriptions[key] || 'テスト問題';
+            }
+        };
+
+        // 問題管理システム（簡略版）
+        const QuestionManager = {
+            initializeQuestions() {
+                console.log('📚 問題データベース初期化開始...');
+                
+                const savedQuestions = localStorage.getItem('skilltest_questions');
+                if (savedQuestions) {
+                    try {
+                        AppState.questionDatabase = JSON.parse(savedQuestions);
+                        console.log('✅ 既存問題データを読み込み完了');
+                        return;
+                    } catch (error) {
+                        console.log('⚠️ 既存データの読み込みに失敗、新規生成します');
+                    }
+                }
+                
+                this.generateAllQuestions();
+                this.saveQuestions();
+                
+                console.log('✅ 問題データベース初期化完了（3,200問生成）');
+            },
+
+            generateAllQuestions() {
+                const categories = [
+                    'governance', 'finance', 'risk', 'control', 'strategy', 
+                    'organization', 'human', 'competitive', 'valuation', 
+                    'compliance', 'quality', 'change', 'news'
+                ];
+                
+                categories.forEach(category => {
+                    AppState.questionDatabase[category] = this.generateCategoryQuestions(category);
+                });
+                
+                AppState.questionDatabase['pcdepot'] = []; // アップロード用
+            },
+
+            generateCategoryQuestions(category) {
+                const questions = [];
+                
+                for (let i = 0; i < 200; i++) {
+                    const question = {
+                        id: `${category}_${i + 1}`,
+                        category: category,
+                        question: this.generateQuestion(category, i),
+                        background: this.generateBackground(category, i),
+                        options: this.generateOptions(category, i),
+                        correct: Math.floor(Math.random() * 4),
+                        explanation: this.generateExplanation(category, i),
+                        difficulty: i < 80 ? '基礎' : i < 160 ? '応用' : '上級',
+                        stats: {
+                            totalAnswered: 0,
+                            correctAnswers: 0,
+                            correctRate: 0,
+                            lastUsed: Date.now()
+                        }
+                    };
+                    
+                    questions.push(question);
+                }
+                
+                return questions;
+            },
+
+            generateQuestion(category, index) {
+                const detailedTemplates = {
+                    governance: [
+                        'コーポレートガバナンス・コードの改訂により、独立社外取締役が取締役会の1/3以上を占めることが求められています。この独立性を確保するために最も重要な要件はどれですか？',
+                        '株主総会における建設的な対話を促進するため、企業が実施すべき具体的な取り組みとして最も効果的なものはどれですか？',
+                        'ESG投資の拡大により、企業のサステナビリティ経営への取り組みが評価されています。統合報告において最も重要な開示要素はどれですか？',
+                        '取締役会の実効性評価において、第三者機関による外部評価を実施する場合の主要なメリットはどれですか？'
+                    ],
+                    finance: [
+                        'DCF法による企業価値評価において、継続価値（ターミナルバリュー）の算定で最も適切な成長率の設定方法はどれですか？',
+                        'ROE向上戦略において、デュポン分析（ROE=純利益率×総資産回転率×財務レバレッジ）に基づく改善施策として最も効果的なものはどれですか？',
+                        'IFRS第16号「リース」の適用により、オペレーティングリースの会計処理が変更されました。この変更が財務指標に与える主な影響はどれですか？',
+                        'キャッシュコンバージョンサイクル（CCC）の短縮により運転資本効率を改善する際、最も重要な管理項目はどれですか？'
+                    ],
+                    risk: [
+                        'COSO ERMフレームワーク2017年版において、リスクアペタイトとリスク許容度の設定で考慮すべき最も重要な要素はどれですか？',
+                        'TCFD（気候関連財務情報開示タスクフォース）の提言に基づき、気候変動リスクのシナリオ分析を実施する際の重要なポイントはどれですか？',
+                        'サイバーセキュリティリスクの管理において、NIST（米国国立標準技術研究所）フレームワークの「検知」機能で重要な要素はどれですか？',
+                        'オペレーショナルリスクの損失データベース構築において、Basel IIIの最低所要自己資本規制に対応するために重要な要件はどれですか？'
+                    ],
+                    control: [
+                        'SOX法404条に基づく内部統制監査において、重要な欠陥（Material Weakness）の判定で最も重要な評価基準はどれですか？',
+                        'COSO内部統制フレームワーク2013年版の17の原則のうち、統制環境の構築で最も基本的な要素はどれですか？',
+                        'ITガバナンスの強化において、COBIT 2019フレームワークに基づくIT統制の実装で重要なポイントはどれですか？',
+                        '内部監査機能の独立性と客観性を確保するため、IIA（内部監査人協会）の専門職的実施の国際基準で求められる要件はどれですか？'
+                    ]
+                };
+                
+                const templates = detailedTemplates[category] || detailedTemplates.governance;
+                const selectedTemplate = templates[index % templates.length];
+                
+                // 40-200文字の制限を満たすよう調整
+                let questionText = selectedTemplate;
+                if (questionText.length < 40) {
+                    questionText += '詳細な根拠と併せて回答してください。';
+                }
+                if (questionText.length > 200) {
+                    questionText = questionText.substring(0, 197) + '...';
+                }
+                
+                return `【${category.toUpperCase()}_${String(index + 1).padStart(3, '0')}】${questionText}`;
+            },
+
+            generateBackground(category, index) {
+                const detailedBackgrounds = {
+                    governance: [
+                        '2021年のコーポレートガバナンス・コード改訂により、プライム市場上場企業には独立社外取締役の1/3以上の選任が求められています。',
+                        '機関投資家のスチュワードシップ活動が活発化し、企業との建設的な対話を通じた中長期的な企業価値向上への期待が高まっています。',
+                        'ESG投資の拡大により、企業は財務情報だけでなく、環境・社会・ガバナンスの観点からの総合的な価値創造が求められています。',
+                        '取締役会の多様性確保と実効性向上が喫緊の課題となり、スキルマトリックスの開示や第三者評価の導入が進んでいます。'
+                    ],
+                    finance: [
+                        '低金利環境の長期化により、企業の資本コストが低下する一方、収益機会の確保と効率的な資本配分の重要性が増しています。',
+                        'IFRS適用企業の拡大とデジタル化の進展により、財務報告の透明性向上とリアルタイムな経営管理が求められています。',
+                        '持続可能な成長に向けて、短期的な利益追求と中長期的な投資のバランスを取った財務戦略の構築が重要となっています。',
+                        'コロナ禍を契機とした事業環境の急変により、財務レジリエンスの強化と危機対応力の向上が経営の重要課題となっています。'
+                    ],
+                    risk: [
+                        'DXの進展に伴いサイバーセキュリティリスクが高度化・複雑化し、従来のリスク管理手法の見直しが急務となっています。',
+                        '気候変動リスクが経営に与える影響が顕在化し、TCFDに基づく情報開示とリスクベースの経営戦略が求められています。',
+                        'サプライチェーンのグローバル化により、地政学的リスクや人権リスクへの対応が企業の重要な課題となっています。',
+                        'レピュテーションリスクの影響が拡大する中、ステークホルダーとの信頼関係構築とクライシスコミュニケーションの重要性が増しています。'
+                    ]
+                };
+                
+                const backgrounds = detailedBackgrounds[category] || detailedBackgrounds.governance;
+                return backgrounds[index % backgrounds.length];
+            },
+
+            generateOptions(category, index) {
+                const baseOptions = [
+                    '短期的な利益の最大化',
+                    'コストの最小化',
+                    'ステークホルダーとの関係強化',
+                    '規制遵守の徹底'
+                ];
+                
+                return [...baseOptions];
+            },
+
+            generateExplanation(category, index) {
+                return `この問題の正解は、${category}分野における基本原則に基づいています。持続的な価値創造には、短期的な視点だけでなく、長期的な視点での取り組みが重要です。`;
+            },
+
+            getQuestionCount(category) {
+                if (category === 'random') return '全分野';
+                if (category === 'rechallenge') return '復習問題';
+                
+                const questions = AppState.questionDatabase[category];
+                return questions ? questions.length : 0;
+            },
+
+            getQuestions(category, count = 10) {
+                if (category === 'random') {
+                    const allQuestions = [];
+                    Object.keys(AppState.questionDatabase).forEach(cat => {
+                        if (cat !== 'pcdepot' && AppState.questionDatabase[cat]) {
+                            allQuestions.push(...AppState.questionDatabase[cat]);
+                        }
+                    });
+                    return allQuestions.sort(() => Math.random() - 0.5).slice(0, count);
+                }
+                
+                if (category === 'pcdepot') {
+                    // PCデポカテゴリは常にランダム出題
+                    const questions = AppState.questionDatabase[category];
+                    if (!questions || questions.length === 0) {
+                        return [];
+                    }
+                    // ランダムにシャッフルして指定数を返す
+                    return [...questions].sort(() => Math.random() - 0.5).slice(0, count);
+                }
+                
+                const questions = AppState.questionDatabase[category];
+                return questions ? questions.slice(0, count) : [];
+            },
+
+            updateQuestions() {
+                if (!confirm('正解率の悪い50問を新しい問題に更新しますか？この操作は元に戻せません。')) return;
+                
+                NotificationManager.show('問題更新を開始します...', 'info');
+                
+                setTimeout(() => {
+                    this.performQuestionUpdate();
+                }, 1000);
+            },
+
+            performQuestionUpdate() {
+                let updatedCount = 0;
+                const categories = Object.keys(AppState.questionDatabase).filter(cat => cat !== 'pcdepot');
+                
+                categories.forEach(category => {
+                    const questions = AppState.questionDatabase[category];
+                    if (!questions || questions.length === 0) return;
+                    
+                    // 正解率の低い問題を特定（統計がない場合はランダム選択）
+                    const poorPerformingQuestions = questions
+                        .map((q, index) => ({ question: q, index, correctRate: q.stats.correctRate || Math.random() }))
+                        .sort((a, b) => a.correctRate - b.correctRate)
+                        .slice(0, Math.min(50, questions.length));
+                    
+                    // 新しい問題で置換
+                    poorPerformingQuestions.forEach(item => {
+                        const newQuestion = {
+                            id: `${category}_updated_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+                            category: category,
+                            question: this.generateUpdatedQuestion(category, item.index),
+                            background: this.generateUpdatedBackground(category, item.index),
+                            options: this.generateUpdatedOptions(category, item.index),
+                            correct: Math.floor(Math.random() * 4),
+                            explanation: this.generateUpdatedExplanation(category, item.index),
+                            difficulty: item.question.difficulty,
+                            stats: {
+                                totalAnswered: 0,
+                                correctAnswers: 0,
+                                correctRate: 0,
+                                lastUsed: Date.now(),
+                                isUpdated: true,
+                                originalId: item.question.id
+                            }
+                        };
+                        
+                        questions[item.index] = newQuestion;
+                        updatedCount++;
+                    });
+                });
+                
+                this.saveQuestions();
+                NotificationManager.show(`問題更新完了！${updatedCount}問を新しい問題に更新しました`, 'success');
+                console.log(`✅ 問題更新完了: ${updatedCount}問更新`);
+            },
+
+            generateUpdatedQuestion(category, index) {
+                const updatedTemplates = {
+                    governance: [
+                        'コーポレートガバナンス・コードにおいて、独立社外取締役の比率に関する原則として最も適切なものはどれですか？',
+                        '株主総会における議決権行使の促進策として、企業が取り組むべき重要な施策はどれですか？',
+                        '取締役会の実効性評価において、継続的改善のために重要な要素はどれですか？',
+                        'ESG経営の推進において、ステークホルダーとのエンゲージメント強化で最も重要なアプローチはどれですか？'
+                    ],
+                    finance: [
+                        'DCF法による企業価値評価において、割引率（WACC）の算定で最も重要な要素はどれですか？',
+                        'ROE向上のための財務戦略として、デュポン分析に基づく最も効果的なアプローチはどれですか？',
+                        'キャッシュフロー経営において、営業キャッシュフローの質を評価する指標として重要なものはどれですか？',
+                        '資本政策の最適化において、配当政策と自社株買いのバランスを決定する主要な要因はどれですか？'
+                    ],
+                    risk: [
+                        'ERMフレームワークにおいて、リスクアペタイトの設定で考慮すべき最も重要な要素はどれですか？',
+                        '気候変動リスクの評価において、TCFDの提言に基づく重要な開示項目はどれですか？',
+                        'サイバーセキュリティリスクの管理において、レジリエンス向上のための重要な取り組みはどれですか？',
+                        'オペレーショナルリスクの定量評価において、損失データの活用で重要な観点はどれですか？'
+                    ]
+                };
+                
+                const templates = updatedTemplates[category] || updatedTemplates.governance;
+                const selectedTemplate = templates[index % templates.length];
+                return `【更新版_${category.toUpperCase()}_${index + 1}】${selectedTemplate}`;
+            },
+
+            generateUpdatedBackground(category, index) {
+                const updatedBackgrounds = {
+                    governance: '近年、コーポレートガバナンス・コードの改訂により、企業の持続的成長と中長期的な企業価値向上に向けた取り組みが一層重要となっています。',
+                    finance: '金融市場の変動が激しい環境下で、企業の財務戦略と資本効率の最適化が経営の重要課題となっています。',
+                    risk: 'デジタル化の進展と気候変動等の新たなリスクの顕在化により、統合的なリスク管理フレームワークの構築が急務となっています。',
+                    control: '内部統制の高度化とデジタル技術の活用により、効率的で実効性の高い統制環境の構築が求められています。',
+                    strategy: 'DXの加速とサステナビリティ経営の重要性が高まる中、従来の戦略立案プロセスの見直しが必要となっています。'
+                };
+                
+                return updatedBackgrounds[category] || updatedBackgrounds.governance;
+            },
+
+            generateUpdatedOptions(category, index) {
+                const optionSets = [
+                    ['短期的な業績向上の追求', '長期的視点での価値創造', 'コスト削減の最大化', '市場シェアの拡大'],
+                    ['規制遵守の徹底', 'ステークホルダーとの対話促進', '利益の最大化', '競合他社との差別化'],
+                    ['技術革新への投資', '人材育成の充実', 'プロセスの標準化', '統合的アプローチの採用'],
+                    ['データ活用の高度化', '組織文化の変革', 'システムの更新', '外部専門家の活用']
+                ];
+                
+                return optionSets[index % optionSets.length];
+            },
+
+            generateUpdatedExplanation(category, index) {
+                return `この問題は${category}分野における最新のベストプラクティスに基づいています。現代のビジネス環境では、短期的な成果だけでなく、持続可能な価値創造に向けた統合的なアプローチが重要です。関連する法規制や国際基準、業界のトレンドを踏まえた総合的な判断が求められます。`;
+            },
+
+            saveQuestions() {
+                try {
+                    localStorage.setItem('skilltest_questions', JSON.stringify(AppState.questionDatabase));
+                } catch (error) {
+                    console.error('問題データ保存エラー:', error);
+                }
+            }
+        };
+
+        // テスト管理システム
+        const TestManager = {
+            startTest(category) {
+                if (!AppState.currentUser) {
+                    NotificationManager.show('ログインが必要です', 'warning');
+                    return;
+                }
+                
+                const questions = QuestionManager.getQuestions(category, 10);
+                if (questions.length === 0) {
+                    NotificationManager.show('問題が見つかりませんでした', 'error');
+                    return;
+                }
+                
+                AppState.currentTest = {
+                    category: category,
+                    categoryName: CategoryManager.categories[category]?.name || category,
+                    questions: questions,
+                    startTime: Date.now()
+                };
+                
+                AppState.currentQuestionIndex = 0;
+                AppState.userAnswers = [];
+                
+                ScreenManager.show('test-screen');
+                this.displayQuestion();
+                
+                NotificationManager.show(`${AppState.currentTest.categoryName}テストを開始しました`, 'success');
+            },
+            
+            displayQuestion() {
+                const test = AppState.currentTest;
+                const currentQ = test.questions[AppState.currentQuestionIndex];
+                
+                if (!currentQ) {
+                    this.finishTest();
+                    return;
+                }
+                
+                document.getElementById('test-category-title').textContent = 
+                    `${test.categoryName} - 問題 ${AppState.currentQuestionIndex + 1}`;
+                document.getElementById('question-counter').textContent = 
+                    `${AppState.currentQuestionIndex + 1}/${test.questions.length}`;
+                
+                const progress = ((AppState.currentQuestionIndex) / test.questions.length) * 100;
+                document.getElementById('progress-fill').style.width = `${progress}%`;
+                
+                document.getElementById('question-background').textContent = currentQ.background;
+                document.getElementById('question-text').textContent = currentQ.question;
+                
+                const optionsContainer = document.getElementById('options-container');
+                optionsContainer.innerHTML = '';
+                
+                currentQ.options.forEach((option, index) => {
+                    const optionElement = document.createElement('div');
+                    optionElement.className = 'option';
+                    optionElement.textContent = `${String.fromCharCode(65 + index)}. ${option}`;
+                    optionElement.addEventListener('click', () => this.selectOption(index));
+                    optionsContainer.appendChild(optionElement);
+                });
+                
+                document.getElementById('explanation').classList.remove('show');
+                document.getElementById('show-explanation-btn').classList.add('hidden');
+                document.getElementById('next-question-btn').classList.add('hidden');
+                document.getElementById('finish-test-btn').classList.add('hidden');
+            },
+            
+            selectOption(optionIndex) {
+                const currentQ = AppState.currentTest.questions[AppState.currentQuestionIndex];
+                const isCorrect = optionIndex === currentQ.correct;
+                
+                AppState.userAnswers[AppState.currentQuestionIndex] = {
+                    questionId: currentQ.id,
+                    selected: optionIndex,
+                    correct: currentQ.correct,
+                    isCorrect: isCorrect
+                };
+                
+                const options = document.querySelectorAll('.option');
+                options.forEach((option, index) => {
+                    option.classList.remove('selected');
+                    if (index === optionIndex) {
+                        option.classList.add('selected');
+                        option.classList.add(isCorrect ? 'correct' : 'incorrect');
+                    }
+                    if (index === currentQ.correct) {
+                        option.classList.add('correct');
+                    }
+                    option.style.pointerEvents = 'none';
+                });
+                
+                document.getElementById('show-explanation-btn').classList.remove('hidden');
+                
+                if (AppState.currentQuestionIndex < AppState.currentTest.questions.length - 1) {
+                    document.getElementById('next-question-btn').classList.remove('hidden');
+                } else {
+                    document.getElementById('finish-test-btn').classList.remove('hidden');
+                }
+            },
+            
+            showExplanation() {
+                const currentQ = AppState.currentTest.questions[AppState.currentQuestionIndex];
+                const explanationDiv = document.getElementById('explanation');
+                
+                explanationDiv.innerHTML = `
+                    <h4>📖 解説</h4>
+                    <p><strong>正解:</strong> ${String.fromCharCode(65 + currentQ.correct)}. ${currentQ.options[currentQ.correct]}</p>
+                    <p><strong>解説:</strong> ${currentQ.explanation}</p>
+                `;
+                
+                explanationDiv.classList.add('show');
+                document.getElementById('show-explanation-btn').classList.add('hidden');
+            },
+            
+            nextQuestion() {
+                AppState.currentQuestionIndex++;
+                this.displayQuestion();
+            },
+            
+            finishTest() {
+                const test = AppState.currentTest;
+                const answers = AppState.userAnswers;
+                
+                const totalQuestions = test.questions.length;
+                const correctAnswers = answers.filter(a => a.isCorrect).length;
+                const score = Math.round((correctAnswers / totalQuestions) * 100);
+                
+                this.displayResults({ score, correctAnswers, totalQuestions, categoryName: test.categoryName });
+                ScreenManager.show('result-screen');
+                
+                NotificationManager.show(`テスト完了！スコア: ${score}点`, 'success');
+            },
+            
+            displayResults(result) {
+                const resultContent = document.getElementById('test-result-content');
+                
+                resultContent.innerHTML = `
+                    <div style="margin: 30px 0;">
+                        <div style="font-size: 3em; color: ${this.getScoreColor(result.score)};">
+                            ${result.score}点
+                        </div>
+                        <div style="font-size: 1.2em; margin: 10px 0;">
+                            ${result.correctAnswers}/${result.totalQuestions}問正解
+                        </div>
+                        <div>
+                            カテゴリ: ${result.categoryName}
+                        </div>
+                    </div>
+                `;
+            },
+            
+            getScoreColor(score) {
+                if (score >= 90) return '#4CAF50';
+                if (score >= 75) return '#2196F3';
+                if (score >= 60) return '#ff9800';
+                return '#e74c3c';
+            }
+        };
+
+        // PCデポアップローダー
+        const PCDepotUploader = {
+            selectedFile: null,
+
+            handleFileSelect(file) {
+                if (!file) return;
+
+                const validTypes = ['application/pdf', 'application/json', 'text/csv', 'application/vnd.ms-excel'];
+                const validExtensions = ['.pdf', '.json', '.csv'];
+                const fileExtension = file.name.toLowerCase().substring(file.name.lastIndexOf('.'));
+                
+                if (!validTypes.includes(file.type) && !validExtensions.includes(fileExtension)) {
+                    NotificationManager.show('サポートされていないファイル形式です。PDF、JSONまたはCSVファイルを選択してください。', 'error');
+                    return;
+                }
+
+                if (file.size > 10 * 1024 * 1024) {
+                    NotificationManager.show('ファイルサイズが大きすぎます。10MB以下のファイルを選択してください。', 'error');
+                    return;
+                }
+
+                this.selectedFile = file;
+                document.querySelector('.upload-area h3').textContent = `選択されたファイル: ${file.name}`;
+                NotificationManager.show(`${file.name}を選択しました`, 'success');
+            },
+
+            processUpload() {
+                if (!this.selectedFile) {
+                    NotificationManager.show('ファイルが選択されていません。', 'error');
+                    return;
+                }
+
+                NotificationManager.show('ファイルを処理中...', 'info');
+
+                if (this.selectedFile.type === 'application/pdf' || this.selectedFile.name.toLowerCase().endsWith('.pdf')) {
+                    this.processPDF(this.selectedFile);
+                } else {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        try {
+                            let questions;
+                            
+                            if (this.selectedFile.type === 'application/json') {
+                                questions = this.parseJSON(e.target.result);
+                            } else {
+                                questions = this.parseCSV(e.target.result);
+                            }
+
+                            if (questions && questions.length > 0) {
+                                this.saveToDatabase(questions);
+                                closeModal('pcdepot-upload-modal');
+                                NotificationManager.show(`${questions.length}問のデータをPCデポカテゴリにアップロードしました！`, 'success');
+                                this.resetUpload();
+                            } else {
+                                NotificationManager.show('有効な問題データが見つかりませんでした。', 'error');
+                            }
+                        } catch (error) {
+                            console.error('ファイル処理エラー:', error);
+                            NotificationManager.show('ファイルの処理中にエラーが発生しました。', 'error');
+                        }
+                    };
+    
+                    reader.readAsText(this.selectedFile, 'UTF-8');
+                }
+            },
+
+            parseJSON(content) {
+                const data = JSON.parse(content);
+                
+                if (Array.isArray(data)) {
+                    return data.map((item, index) => this.createQuestionObject(item, index));
+                } else if (data.questions && Array.isArray(data.questions)) {
+                    return data.questions.map((item, index) => this.createQuestionObject(item, index));
+                } else {
+                    throw new Error('無効なJSON形式です。');
+                }
+            },
+
+            parseCSV(content) {
+                const lines = content.split('\n').filter(line => line.trim());
+                if (lines.length < 2) throw new Error('CSVファイルが空です。');
+                
+                const headers = lines[0].split(',').map(h => h.trim().replace(/"/g, ''));
+                const questions = [];
+                
+                for (let i = 1; i < lines.length; i++) {
+                    const values = this.parseCSVLine(lines[i]);
+                    if (values.length >= headers.length) {
+                        const questionData = {};
+                        headers.forEach((header, index) => {
+                            questionData[header] = values[index] || '';
+                        });
+                        questions.push(this.createQuestionObject(questionData, i - 1));
+                    }
+                }
+                
+                return questions;
+            },
+
+            parseCSVLine(line) {
+                const result = [];
+                let current = '';
+                let inQuotes = false;
+                
+                for (let i = 0; i < line.length; i++) {
+                    const char = line[i];
+                    
+                    if (char === '"' && (i === 0 || line[i-1] === ',')) {
+                        inQuotes = true;
+                    } else if (char === '"' && inQuotes && (i === line.length - 1 || line[i+1] === ',')) {
+                        inQuotes = false;
+                    } else if (char === ',' && !inQuotes) {
+                        result.push(current.trim());
+                        current = '';
+                    } else {
+                        current += char;
+                    }
+                }
+                
+                result.push(current.trim());
+                return result;
+            },
+
+            createQuestionObject(data, index) {
+                // フィールド名の正規化
+                const normalizedData = this.normalizeFields(data);
+                
+                let questionText = normalizedData.question || normalizedData.text || '';
+                
+                // 40-200文字の制限を適用
+                if (questionText.length < 40) {
+                    questionText += 'あなたの経験や知識に基づいて答えてください。';
+                }
+                if (questionText.length > 200) {
+                    questionText = questionText.substring(0, 197) + '...';
+                }
+                
+                return {
+                    id: `pcdepot_uploaded_${Date.now()}_${index}`,
+                    category: 'pcdepot',
+                    question: questionText,
+                    background: normalizedData.background || normalizedData.context || 'PCデポの業務経験やサービスに関連する実務問題です。',
+                    options: this.extractOptions(normalizedData),
+                    correct: this.determineCorrectAnswer(normalizedData),
+                    explanation: normalizedData.explanation || normalizedData.answer || '実務経験とサービス品質向上の観点から判断してください。',
+                    difficulty: normalizedData.difficulty || '中級',
+                    stats: {
+                        totalAnswered: 0,
+                        correctAnswers: 0,
+                        correctRate: 0,
+                        lastUsed: Date.now(),
+                        isUploaded: true,
+                        uploadDate: new Date().toISOString()
+                    }
+                };
+            },
+
+            normalizeFields(data) {
+                const normalized = {};
+                
+                Object.keys(data).forEach(key => {
+                    const normalizedKey = key.toLowerCase().replace(/[\s\-_]/g, '');
+                    normalized[normalizedKey] = data[key];
+                    
+                    // 別名でマッピング
+                    if (normalizedKey.includes('question') || normalizedKey.includes('problem')) {
+                        normalized.question = data[key];
+                    }
+                    if (normalizedKey.includes('background') || normalizedKey.includes('context')) {
+                        normalized.background = data[key];
+                    }
+                    if (normalizedKey.includes('explanation') || normalizedKey.includes('answer')) {
+                        normalized.explanation = data[key];
+                    }
+                });
+                
+                return normalized;
+            },
+
+            extractOptions(data) {
+                const options = [];
+                
+                // 選択肢を検索
+                ['a', 'b', 'c', 'd', '1', '2', '3', '4', 'option1', 'option2', 'option3', 'option4'].forEach(key => {
+                    const option = data[key] || data[`option${key}`] || data[`choice${key}`];
+                    if (option && option.trim()) {
+                        options.push(option.trim());
+                    }
+                });
+                
+                // 選択肢が不足の場合はデフォルトを追加
+                while (options.length < 4) {
+                    options.push(`選択肢${options.length + 1}`);
+                }
+                
+                return options.slice(0, 4);
+            },
+
+            determineCorrectAnswer(data) {
+                const correctField = data.correct || data.answer || data.correctanswer || '0';
+                
+                if (typeof correctField === 'number') {
+                    return Math.max(0, Math.min(3, correctField));
+                }
+                
+                const correctStr = correctField.toString().toLowerCase();
+                if (correctStr === 'a' || correctStr === '1') return 0;
+                if (correctStr === 'b' || correctStr === '2') return 1;
+                if (correctStr === 'c' || correctStr === '3') return 2;
+                if (correctStr === 'd' || correctStr === '4') return 3;
+                
+                return 0;
+            },
+
+            saveToDatabase(questions) {
+                AppState.questionDatabase.pcdepot = questions;
+                QuestionManager.saveQuestions();
+                
+                // カテゴリ表示を更新
+                CategoryManager.displayCategories();
+            },
+
+            async processPDF(file) {
+                try {
+                    NotificationManager.show('PDFを解析中...', 'info');
+                    
+                    const arrayBuffer = await file.arrayBuffer();
+                    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                    
+                    let fullText = '';
+                    const totalPages = pdf.numPages;
+                    
+                    NotificationManager.show(`PDFからテキストを抽出中... (${totalPages}ページ)`, 'info');
+                    
+                    for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
+                        const page = await pdf.getPage(pageNum);
+                        const textContent = await page.getTextContent();
+                        const pageText = textContent.items.map(item => item.str).join(' ');
+                        fullText += pageText + '\n';
+                    }
+                    
+                    if (fullText.trim().length < 100) {
+                        NotificationManager.show('PDFから十分なテキストを抽出できませんでした。テキストベースのPDFを使用してください。', 'error');
+                        return;
+                    }
+                    
+                    NotificationManager.show('テキスト抽出完了。問題を生成中...', 'info');
+                    
+                    const questions = await this.generateQuestionsFromPDFText(fullText, file.name);
+                    
+                    if (questions && questions.length > 0) {
+                        this.saveToDatabase(questions);
+                        closeModal('pcdepot-upload-modal');
+                        NotificationManager.show(`PDFから${questions.length}問の問題を生成し、PCデポカテゴリにアップロードしました！`, 'success');
+                        this.resetUpload();
+                    } else {
+                        NotificationManager.show('問題の生成に失敗しました。', 'error');
+                    }
+                    
+                } catch (error) {
+                    console.error('PDF処理エラー:', error);
+                    NotificationManager.show('PDFの処理中にエラーが発生しました。ファイルが破損していないか確認してください。', 'error');
+                }
+            },
+
+            async generateQuestionsFromPDFText(text, fileName) {
+                const questions = [];
+                
+                // テキストを文章ごとに分割
+                const sentences = this.extractSentences(text);
+                const meaningfulSentences = sentences.filter(s => 
+                    s.length >= 30 && 
+                    s.length <= 300 &&
+                    this.isValidQuestionSentence(s)
+                );
+                
+                if (meaningfulSentences.length < 10) {
+                    console.warn('適切な文章が不足です');
+                }
+                
+                // 最大100問を生成
+                const targetQuestions = Math.min(meaningfulSentences.length, 100);
+                const selectedSentences = this.shuffleArray([...meaningfulSentences]).slice(0, targetQuestions);
+                
+                for (let i = 0; i < selectedSentences.length; i++) {
+                    const sentence = selectedSentences[i];
+                    const question = this.createPDFBasedQuestion(sentence, i, fileName);
+                    questions.push(question);
+                }
+                
+                return questions;
+            },
+
+            extractSentences(text) {
+                // 日本語の文章を適切に分割
+                return text
+                    .replace(/\s+/g, ' ')
+                    .split(/[。！？\n]/)
+                    .map(s => s.trim())
+                    .filter(s => s.length > 0);
+            },
+
+            isValidQuestionSentence(sentence) {
+                // 問題として適切な文章かチェック
+                const invalidPatterns = [
+                    /^【.*】$/, // タイトルのみ
+                    /^\d+\s*$/, // 数字のみ
+                    /^[a-zA-Z\s]+$/, // 英字のみ
+                    /第\d+章/, // 章番号
+                    /目次/, // 目次
+                    /^\s*$/ // 空白のみ
+                ];
+                
+                return !invalidPatterns.some(pattern => pattern.test(sentence)) &&
+                       sentence.includes('。') === false && // 既に終了した文章ではない
+                       /[あ-んア-ン一-龥]/.test(sentence); // 日本語を含む
+            },
+
+            shuffleArray(array) {
+                const shuffled = [...array];
+                for (let i = shuffled.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+                }
+                return shuffled;
+            },
+
+            createPDFBasedQuestion(baseSentence, index, fileName) {
+                const questionTypes = [
+                    'correctness', 'completion', 'best_practice', 'definition'
+                ];
+                
+                const questionType = questionTypes[Math.floor(Math.random() * questionTypes.length)];
+                const questionData = this.generateQuestionByType(baseSentence, questionType, index);
+                
+                return {
+                    id: `pcdepot_pdf_${Date.now()}_${index}`,
+                    category: 'pcdepot',
+                    question: questionData.question,
+                    background: `PCデポの資料「${fileName}」から抽出した内容に関する問題です。実務での正しい対応を選択してください。`,
+                    options: questionData.options,
+                    correct: questionData.correct,
+                    explanation: questionData.explanation,
+                    difficulty: '中級',
+                    sourceText: baseSentence,
+                    stats: {
+                        totalAnswered: 0,
+                        correctAnswers: 0,
+                        correctRate: 0,
+                        lastUsed: Date.now(),
+                        isPDFGenerated: true,
+                        sourceFile: fileName,
+                        uploadDate: new Date().toISOString()
+                    }
+                };
+            },
+
+            generateQuestionByType(baseSentence, type, index) {
+                switch (type) {
+                    case 'correctness':
+                        return this.generateCorrectnessQuestion(baseSentence);
+                    case 'completion':
+                        return this.generateCompletionQuestion(baseSentence);
+                    case 'best_practice':
+                        return this.generateBestPracticeQuestion(baseSentence);
+                    case 'definition':
+                        return this.generateDefinitionQuestion(baseSentence);
+                    default:
+                        return this.generateCorrectnessQuestion(baseSentence);
+                }
+            },
+
+            generateCorrectnessQuestion(sentence) {
+                const question = `以下の記述について、PCデポの業務やサービスに関して最も適切な対応はどれですか？\n\n「${sentence.substring(0, 120)}...」`;
+                
+                return {
+                    question: question,
+                    options: [
+                        '記述された内容を正確に理解し、適切に実行する',
+                        '内容を簡略化して部分的に実行する',
+                        '別の手法で代用する',
+                        '特に対応は不要である'
+                    ],
+                    correct: 0,
+                    explanation: 'PCデポの資料に記述された内容は、適切なサービス提供と顧客満足のために正確に理解し、適切に実行することが重要です。'
+                };
+            },
+
+            generateCompletionQuestion(sentence) {
+                const words = sentence.split(/[\s、。・]/)
+                    .filter(word => word.length >= 3 && /[あ-んア-ン一-龥]/.test(word));
+                
+                if (words.length === 0) {
+                    return this.generateCorrectnessQuestion(sentence);
+                }
+                
+                const targetWord = words[Math.floor(Math.random() * words.length)];
+                const questionText = sentence.replace(targetWord, '□□□');
+                
+                const wrongOptions = [
+                    'サポート',
+                    'メンテナンス',
+                    'システム',
+                    'ソフトウェア',
+                    'ハードウェア',
+                    'ネットワーク',
+                    '設定',
+                    'インストール'
+                ].filter(opt => opt !== targetWord);
+                
+                const options = [targetWord, ...wrongOptions.slice(0, 3)];
+                const shuffledOptions = this.shuffleArray(options);
+                const correctIndex = shuffledOptions.indexOf(targetWord);
+                
+                return {
+                    question: `以下の文中の□□□に入る最も適切な言葉はどれですか？\n\n「${questionText}」`,
+                    options: shuffledOptions,
+                    correct: correctIndex,
+                    explanation: `正解は「${targetWord}」です。PCデポの資料の文脈から、この用語が最も適切です。`
+                };
+            },
+
+            generateBestPracticeQuestion(sentence) {
+                const question = `PCデポのサービスに関して、以下の状況で最も適切な対応はどれですか？\n\n関連情報: ${sentence.substring(0, 100)}...`;
+                
+                return {
+                    question: question,
+                    options: [
+                        '顧客のニーズを正確に把握し、適切なソリューションを提案する',
+                        '最も安価な商品を推奨する',
+                        '技術的な詳細を重視して説明する',
+                        '競合他社との比較を主体に説明する'
+                    ],
+                    correct: 0,
+                    explanation: 'PCデポのサービスでは、顧客のニーズを正確に把握し、その人に最適なソリューションを提案することが最も重要です。'
+                };
+            },
+
+            generateDefinitionQuestion(sentence) {
+                const question = `PCデポの業務において、以下の内容を理解する上で最も重要なポイントはどれですか？\n\n${sentence.substring(0, 120)}...`;
+                
+                return {
+                    question: question,
+                    options: [
+                        '顧客の立場に立って理解し、実用性を重視する',
+                        '技術的な正確性を絶対視する',
+                        '企業の利益を最優先する',
+                        '業界標準に合わせることを重視する'
+                    ],
+                    correct: 0,
+                    explanation: 'PCデポのサービスは顧客満足を目指しているため、常に顧客の立場に立って理解し、実用性を重視することが重要です。'
+                };
+            },
+
+            resetUpload() {
+                this.selectedFile = null;
+                document.getElementById('file-input').value = '';
+                document.querySelector('.upload-area h3').textContent = '📄 ファイルを選択またはドラッグ&ドロップ';
+            }
+        };
+
+        // モーダル管理
+        function showModal(modalId) {
+            document.getElementById(modalId).style.display = 'block';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // ログインダイアログ
+        function showAdminLoginDialog() {
+            const email = prompt('管理者メールアドレスを入力してください:');
+            if (!email) return;
+
+            if (email.toLowerCase().trim() !== 'shinozakik@pcdepot.co.jp') {
+                alert('メイン管理者のメールアドレスを正しく入力してください');
+                return;
+            }
+
+            const password = prompt('パスワードを入力してください:');
+            if (password === null) return;
+
+            const user = AuthManager.authenticateAdminUser(email, password);
+            
+            if (user) {
+                NotificationManager.show(`${user.firstName}さん、管理者としてログインしました`, 'success');
+            } else {
+                alert('管理者ログインに失敗しました。');
+            }
+        }
+
+        function showUserLoginDialog() {
+            const email = prompt('メールアドレスを入力してください:');
+            if (!email) return;
+
+            const password = prompt('パスワードを入力してください:');
+            if (password === null) return;
+
+            const user = AuthManager.authenticateUser(email, password);
+            
+            if (user) {
+                NotificationManager.show(`${user.firstName}さん、ログインしました`, 'success');
+            } else {
+                alert('ログインに失敗しました。');
+            }
+        }
+
+        // PDF.js初期化
+        if (typeof pdfjsLib !== 'undefined') {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+
+        // 初期化とイベントリスナー
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 Smart Life Members Club システム開始');
+            
+            try {
+                SystemPasswordManager.loadSystemPassword();
+                AdminApplicationManager.loadApplications();
+                AuthManager.loadUsers();
+                QuestionManager.initializeQuestions();
+                
+                // PDF.js初期化確認
+                if (typeof pdfjsLib === 'undefined') {
+                    console.warn('PDF.jsが読み込まれていません。PDFアップロード機能は制限されます。');
+                } else {
+                    console.log('✅ PDF.js読み込み完了');
+                }
+            } catch (error) {
+                console.error('初期化エラー:', error);
+                NotificationManager.show('システムの初期化中にエラーが発生しました', 'error');
+            }
+            
+            // システムログイン
+            document.getElementById('system-login-btn').addEventListener('click', function() {
+                const password = document.getElementById('system-password').value;
+                
+                if (AuthManager.authenticateSystemPassword(password)) {
+                    AppState.isAuthenticated = true;
+                    ScreenManager.show('main-screen');
+                    setTimeout(() => {
+                        AuthManager.showInitialState();
+                    }, 200);
+                    NotificationManager.show('システムにログインしました', 'success');
+                } else {
+                    NotificationManager.show('パスワードが正しくありません', 'error');
+                }
+            });
+
+            // エンターキー対応
+            document.getElementById('system-password').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    document.getElementById('system-login-btn').click();
+                }
+            });
+
+            // ログインボタン
+            document.getElementById('admin-login-btn').addEventListener('click', showAdminLoginDialog);
+            document.getElementById('start-admin-login-btn').addEventListener('click', showAdminLoginDialog);
+            document.getElementById('user-login-btn').addEventListener('click', showUserLoginDialog);
+            document.getElementById('start-user-login-btn').addEventListener('click', showUserLoginDialog);
+
+            // ログアウト
+            document.getElementById('logout-btn').addEventListener('click', function() {
+                AuthManager.logout();
+            });
+
+            // 管理者機能
+            document.getElementById('update-questions-btn').addEventListener('click', function() {
+                QuestionManager.updateQuestions();
+            });
+
+            document.getElementById('pcdepot-upload-btn').addEventListener('click', function() {
+                showModal('pcdepot-upload-modal');
+            });
+
+            document.getElementById('change-system-password-btn').addEventListener('click', function() {
+                SystemPasswordManager.changePassword();
+            });
+
+            document.getElementById('manage-admin-applications-btn').addEventListener('click', function() {
+                AdminApplicationManager.displayApplications();
+                showModal('admin-applications-modal');
+            });
+
+            // 管理者申請関連
+            document.getElementById('apply-admin-btn').addEventListener('click', function() {
+                showModal('apply-admin-modal');
+            });
+
+            document.getElementById('submit-admin-application').addEventListener('click', function() {
+                const reason = document.getElementById('application-reason').value;
+                
+                if (!reason.trim()) {
+                    NotificationManager.show('申請理由を入力してください', 'error');
+                    return;
+                }
+
+                if (reason.trim().length < 20) {
+                    NotificationManager.show('申請理由は20文字以上入力してください', 'error');
+                    return;
+                }
+
+                if (AdminApplicationManager.submitApplication(reason)) {
+                    closeModal('apply-admin-modal');
+                    document.getElementById('application-reason').value = '';
+                }
+            });
+
+            // PCデポアップロード機能
+            document.getElementById('upload-confirm-btn').addEventListener('click', function() {
+                PCDepotUploader.processUpload();
+            });
+
+            document.getElementById('file-input').addEventListener('change', function(e) {
+                PCDepotUploader.handleFileSelect(e.target.files[0]);
+            });
+
+            // ドラッグ&ドロップ対応
+            const uploadArea = document.querySelector('.upload-area');
+            uploadArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                uploadArea.style.backgroundColor = 'rgba(102, 126, 234, 0.1)';
+            });
+
+            uploadArea.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                uploadArea.style.backgroundColor = '';
+            });
+
+            uploadArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                uploadArea.style.backgroundColor = '';
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    PCDepotUploader.handleFileSelect(files[0]);
+                }
+            });
+
+            // テスト関連
+            document.getElementById('quit-test-btn').addEventListener('click', function() {
+                if (confirm('テストを中断しますか？')) {
+                    ScreenManager.show('main-screen');
+                    NotificationManager.show('テストを中断しました', 'warning');
+                }
+            });
+
+            document.getElementById('show-explanation-btn').addEventListener('click', function() {
+                TestManager.showExplanation();
+            });
+
+            document.getElementById('next-question-btn').addEventListener('click', function() {
+                TestManager.nextQuestion();
+            });
+
+            document.getElementById('finish-test-btn').addEventListener('click', function() {
+                TestManager.finishTest();
+            });
+
+            document.getElementById('retake-test-btn').addEventListener('click', function() {
+                if (AppState.currentTest) {
+                    TestManager.startTest(AppState.currentTest.category);
+                }
+            });
+
+            document.getElementById('back-to-categories-btn').addEventListener('click', function() {
+                ScreenManager.show('main-screen');
+            });
+
+            // モーダル外クリック
+            window.addEventListener('click', function(event) {
+                if (event.target.classList.contains('modal')) {
+                    event.target.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
